@@ -1,0 +1,205 @@
+---
+title: create_model_and_transforms
+description: Creates a model with preprocessing transforms for training and validation
+---
+
+Creates a contrastive vision-language model along with preprocessing transforms for training and validation. This is a convenience function that combines model creation with transform generation.
+
+## Signature
+
+```python
+def create_model_and_transforms(
+    model_name: str,
+    pretrained: Optional[str] = None,
+    load_weights: bool = True,
+    precision: str = 'fp32',
+    device: Union[str, torch.device] = 'cpu',
+    jit: bool = False,
+    force_quick_gelu: bool = False,
+    force_custom_text: bool = False,
+    force_patch_dropout: Optional[float] = None,
+    force_image_size: Optional[Union[int, Tuple[int, int]]] = None,
+    force_context_length: Optional[int] = None,
+    image_mean: Optional[Tuple[float, ...]] = None,
+    image_std: Optional[Tuple[float, ...]] = None,
+    image_interpolation: Optional[str] = None,
+    image_resize_mode: Optional[str] = None,
+    aug_cfg: Optional[Union[Dict[str, Any], AugmentationCfg]] = None,
+    pretrained_image: bool = False,
+    pretrained_text: bool = True,
+    pretrained_image_path: Optional[str] = None,
+    pretrained_text_path: Optional[str] = None,
+    cache_dir: Optional[str] = None,
+    output_dict: Optional[bool] = None,
+    weights_only: bool = True,
+    **model_kwargs,
+):
+    ...
+```
+
+## Parameters
+
+<ParamField path="model_name" type="str" required>
+  Model identifier, potentially with schema prefix:
+  - `'ViT-B-32'`: Built-in model name. `pretrained` specifies CLIP weights source.
+  - `'hf-hub:org/repo'`: Loads config/weights from HuggingFace Hub.
+  - `'local-dir:/path/to/folder'`: Loads config/weights from local directory.
+</ParamField>
+
+<ParamField path="pretrained" type="Optional[str]" default="None">
+  Source for CLIP weights (tag or file path) ONLY if `model_name` has no schema.
+</ParamField>
+
+<ParamField path="load_weights" type="bool" default="True">
+  Load the resolved pretrained weights if True, otherwise random init or tower overrides only.
+</ParamField>
+
+<ParamField path="precision" type="str" default="'fp32'">
+  Model precision. Options: `'fp32'`, `'fp16'`, `'bf16'`, `'pure_fp16'`, `'pure_bf16'`.
+</ParamField>
+
+<ParamField path="device" type="Union[str, torch.device]" default="'cpu'">
+  Device to load model on.
+</ParamField>
+
+<ParamField path="jit" type="bool" default="False">
+  If True, JIT compile the model.
+</ParamField>
+
+<ParamField path="force_quick_gelu" type="bool" default="False">
+  Force use of QuickGELU activation in model config.
+</ParamField>
+
+<ParamField path="force_custom_text" type="bool" default="False">
+  Force use of custom text encoder architecture.
+</ParamField>
+
+<ParamField path="force_patch_dropout" type="Optional[float]" default="None">
+  Override patch dropout value in model config.
+</ParamField>
+
+<ParamField path="force_image_size" type="Optional[Union[int, Tuple[int, int]]]" default="None">
+  Override image size in model config.
+</ParamField>
+
+<ParamField path="force_context_length" type="Optional[int]" default="None">
+  Override context length in text config.
+</ParamField>
+
+<ParamField path="image_mean" type="Optional[Tuple[float, ...]]" default="None">
+  Override default image normalization mean values (per channel). Example: `(0.48145466, 0.4578275, 0.40821073)`.
+</ParamField>
+
+<ParamField path="image_std" type="Optional[Tuple[float, ...]]" default="None">
+  Override default image normalization std values (per channel). Example: `(0.26862954, 0.26130258, 0.27577711)`.
+</ParamField>
+
+<ParamField path="image_interpolation" type="Optional[str]" default="None">
+  Override default interpolation method for image resizing. Options: `'bicubic'`, `'bilinear'`, `'nearest'`.
+</ParamField>
+
+<ParamField path="image_resize_mode" type="Optional[str]" default="None">
+  Override resize mode for preprocessing. Options:
+  - `'squash'`: Resize to exact dimensions (may distort aspect ratio)
+  - `'shortest'`: Resize shortest edge to target size, then crop
+  - `'longest'`: Resize longest edge to target size, then crop
+</ParamField>
+
+<ParamField path="aug_cfg" type="Optional[Union[Dict[str, Any], AugmentationCfg]]" default="None">
+  Augmentation configuration for training transforms. Can be dict or AugmentationCfg object. Controls random crop, color jitter, etc. If None, uses model defaults.
+  
+  Example dict: `{'scale': (0.9, 1.0), 'ratio': (1.0, 1.0), 'color_jitter': 0.4}`
+</ParamField>
+
+<ParamField path="pretrained_image" type="bool" default="False">
+  Load default base weights for image tower at creation if no CLIP weights loaded.
+</ParamField>
+
+<ParamField path="pretrained_text" type="bool" default="True">
+  Load default base weights for text tower at creation if no CLIP weights loaded.
+</ParamField>
+
+<ParamField path="pretrained_image_path" type="Optional[str]" default="None">
+  Path to load weights specifically into image tower after creation.
+</ParamField>
+
+<ParamField path="pretrained_text_path" type="Optional[str]" default="None">
+  Path to load weights specifically into text tower after creation.
+</ParamField>
+
+<ParamField path="cache_dir" type="Optional[str]" default="None">
+  Cache directory for downloads.
+</ParamField>
+
+<ParamField path="output_dict" type="Optional[bool]" default="None">
+  If True and model supports it, return dict output.
+</ParamField>
+
+<ParamField path="weights_only" type="bool" default="True">
+  Use weights_only=True for torch.load (safer).
+</ParamField>
+
+<ParamField path="**model_kwargs" type="Any">
+  Additional keyword arguments for model constructor.
+</ParamField>
+
+## Returns
+
+<ResponseField name="model" type="torch.nn.Module">
+  The created model instance.
+</ResponseField>
+
+<ResponseField name="preprocess_train" type="Callable">
+  Image preprocessing transform for training (includes augmentation like random crop, color jitter).
+</ResponseField>
+
+<ResponseField name="preprocess_val" type="Callable">
+  Image preprocessing transform for validation/inference (no augmentation, deterministic).
+</ResponseField>
+
+## Example
+
+```python
+import open_clip
+from PIL import Image
+import torch
+
+# Basic usage with built-in model
+model, train_transform, val_transform = open_clip.create_model_and_transforms(
+    'ViT-B-32',
+    pretrained='openai'
+)
+
+# With custom augmentation
+aug_cfg = {
+    'scale': (0.9, 1.0),
+    'ratio': (1.0, 1.0),
+    'color_jitter': 0.4
+}
+model, train_transform, val_transform = open_clip.create_model_and_transforms(
+    'ViT-L-14',
+    pretrained='datacomp_xl_s13b_b90k',
+    aug_cfg=aug_cfg,
+    device='cuda',
+    precision='fp16'
+)
+
+# From Hugging Face Hub
+model, train_transform, val_transform = open_clip.create_model_and_transforms(
+    'hf-hub:laion/CLIP-ViT-L-14-DataComp.XL-s13B-b90K'
+)
+
+# Use the transforms
+image = Image.open('example.jpg')
+train_image = train_transform(image)  # Augmented
+val_image = val_transform(image)      # Clean preprocessing
+
+# Get tokenizer
+tokenizer = open_clip.get_tokenizer('ViT-B-32')
+text = tokenizer(["a photo of a cat", "a photo of a dog"])
+
+# Forward pass
+with torch.no_grad():
+    image_features = model.encode_image(val_image.unsqueeze(0))
+    text_features = model.encode_text(text)
+```

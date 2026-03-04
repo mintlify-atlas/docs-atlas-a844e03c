@@ -1,80 +1,358 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with OpenCLIP in minutes - load a model and perform zero-shot image classification
 ---
 
-## Get started in three steps
+# Quickstart
 
-Get your documentation site running locally and make your first customization.
+This guide will get you up and running with OpenCLIP in just a few minutes. You'll learn how to load a pretrained model and perform zero-shot image classification.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+Make sure you have OpenCLIP installed:
+
+```bash
+pip install open_clip_torch
+```
+
+## Basic Usage
+
+Here's a complete example of loading a model and classifying an image:
+
+<Steps>
+  <Step title="Import libraries">
+    Import OpenCLIP and required dependencies:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```python
+    import torch
+    from PIL import Image
+    import open_clip
+    ```
+  </Step>
+  
+  <Step title="Load model and preprocessing">
+    Create a model with pretrained weights and get the preprocessing transform:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ```python
+    model, _, preprocess = open_clip.create_model_and_transforms(
+        'ViT-B-32',
+        pretrained='laion2b_s34b_b79k'
+    )
+    model.eval()  # Set to evaluation mode
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    # Get the tokenizer for text
+    tokenizer = open_clip.get_tokenizer('ViT-B-32')
+    ```
+    
+    <Note>
+      Models are in training mode by default, which affects BatchNorm and dropout layers. Always call `model.eval()` for inference.
+    </Note>
+  </Step>
+  
+  <Step title="Prepare image and text">
+    Load and preprocess an image, then tokenize text labels:
+    
+    ```python
+    # Load and preprocess an image
+    image = preprocess(Image.open("path/to/image.jpg")).unsqueeze(0)
+    
+    # Define candidate labels
+    text = tokenizer(["a diagram", "a dog", "a cat"])
+    ```
+  </Step>
+  
+  <Step title="Compute embeddings and similarity">
+    Run inference to get image-text similarity scores:
+    
+    ```python
+    with torch.no_grad(), torch.autocast("cuda"):
+        # Encode image and text
+        image_features = model.encode_image(image)
+        text_features = model.encode_text(text)
+        
+        # Normalize features
+        image_features /= image_features.norm(dim=-1, keepdim=True)
+        text_features /= text_features.norm(dim=-1, keepdim=True)
+        
+        # Calculate similarity and get probabilities
+        text_probs = (100.0 * image_features @ text_features.T).softmax(dim=-1)
+    
+    print("Label probabilities:", text_probs)
+    # Output: Label probabilities: tensor([[0.9927, 0.0038, 0.0035]])
+    ```
+  </Step>
+  
+  <Step title="Interpret results">
+    Get the most likely label:
+    
+    ```python
+    # Get the top prediction
+    labels = ["a diagram", "a dog", "a cat"]
+    top_prob, top_idx = text_probs[0].max(dim=0)
+    
+    print(f"Predicted: {labels[top_idx]} ({top_prob.item():.1%} confidence)")
+    # Output: Predicted: a diagram (99.3% confidence)
+    ```
+  </Step>
+</Steps>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+## Complete Example
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+Here's the full code in one block:
 
-### Step 3: Go live
+```python
+import torch
+from PIL import Image
+import open_clip
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+# Load model and preprocessing
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-B-32',
+    pretrained='laion2b_s34b_b79k'
+)
+model.eval()
+tokenizer = open_clip.get_tokenizer('ViT-B-32')
 
-## Next steps
+# Prepare inputs
+image = preprocess(Image.open("docs/CLIP.png")).unsqueeze(0)
+text = tokenizer(["a diagram", "a dog", "a cat"])
 
-Now that you have your docs running, explore these key features:
+# Run inference
+with torch.no_grad(), torch.autocast("cuda"):
+    image_features = model.encode_image(image)
+    text_features = model.encode_text(text)
+    image_features /= image_features.norm(dim=-1, keepdim=True)
+    text_features /= text_features.norm(dim=-1, keepdim=True)
 
-<CardGroup cols={2}>
+    text_probs = (100.0 * image_features @ text_features.T).softmax(dim=-1)
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+print("Label probs:", text_probs)  # prints: [[1., 0., 0.]]
+```
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+## Exploring Available Models
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+OpenCLIP provides 80+ pretrained models. List them all:
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+```python
+import open_clip
 
-</CardGroup>
+# Get all available models and their pretrained variants
+models = open_clip.list_pretrained()
+
+# Print first 10 (model_name, pretrained_tag) pairs
+for model_name, pretrained in models[:10]:
+    print(f"{model_name}: {pretrained}")
+```
+
+**Example output:**
+```
+ViT-B-32: openai
+ViT-B-32: laion400m_e31
+ViT-B-32: laion400m_e32
+ViT-B-32: laion2b_e16
+ViT-B-32: laion2b_s34b_b79k
+ViT-B-16: openai
+ViT-B-16: laion400m_e31
+ViT-B-16: laion400m_e32
+ViT-L-14: openai
+ViT-L-14: laion400m_e31
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Each model can have multiple pretrained versions trained on different datasets (OpenAI, LAION-400M, LAION-2B, DataComp) with different training configurations.
+</Note>
+
+## Using Different Models
+
+Switch to a different model architecture or pretrained variant:
+
+<CodeGroup>
+
+```python OpenAI CLIP
+# Original OpenAI CLIP ViT-L/14
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-L-14',
+    pretrained='openai'
+)
+```
+
+```python LAION-2B
+# Larger model trained on LAION-2B
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-H-14',
+    pretrained='laion2b_s32b_b79k'
+)
+```
+
+```python DataComp
+# State-of-the-art DataComp model
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-L-14',
+    pretrained='datacomp_xl_s13b_b90k'
+)
+```
+
+```python ConvNext
+# ConvNext architecture
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'convnext_large_d_320',
+    pretrained='laion2b_s29b_b131k_ft'
+)
+```
+
+</CodeGroup>
+
+## GPU Acceleration
+
+For faster inference, move the model to GPU:
+
+```python
+import torch
+import open_clip
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-B-32',
+    pretrained='openai',
+    device=device
+)
+model.eval()
+
+tokenizer = open_clip.get_tokenizer('ViT-B-32')
+
+# Prepare inputs and move to GPU
+image = preprocess(Image.open("image.jpg")).unsqueeze(0).to(device)
+text = tokenizer(["a dog", "a cat"]).to(device)
+
+# Run inference with automatic mixed precision
+with torch.no_grad(), torch.autocast(device):
+    image_features = model.encode_image(image)
+    text_features = model.encode_text(text)
+    image_features /= image_features.norm(dim=-1, keepdim=True)
+    text_features /= text_features.norm(dim=-1, keepdim=True)
+    
+    similarity = (100.0 * image_features @ text_features.T).softmax(dim=-1)
+
+print(similarity)
+```
+
+## Loading Local Checkpoints
+
+You can load models from local files instead of downloading:
+
+```python
+# Load from local checkpoint
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-B-32',
+    pretrained='/path/to/checkpoint.pt'
+)
+```
+
+## Loading from Hugging Face
+
+Load models directly from the Hugging Face Hub:
+
+```python
+# Download and load from Hugging Face
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'hf-hub:laion/CLIP-ViT-L-14-DataComp.XL-s13B-b90K'
+)
+```
+
+<Note>
+  The first time you load a model, it will be downloaded and cached. Subsequent loads will use the cached version.
+</Note>
+
+## Common Use Cases
+
+### Image Search
+
+Find the most similar image from a collection:
+
+```python
+import torch
+from PIL import Image
+import open_clip
+
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-B-32', pretrained='openai'
+)
+model.eval()
+tokenizer = open_clip.get_tokenizer('ViT-B-32')
+
+# Encode a text query
+text = tokenizer(["a photo of a sunset"])
+with torch.no_grad():
+    text_features = model.encode_text(text)
+    text_features /= text_features.norm(dim=-1, keepdim=True)
+
+# Encode multiple images
+images = [preprocess(Image.open(f"image_{i}.jpg")).unsqueeze(0) for i in range(5)]
+images = torch.cat(images)
+
+with torch.no_grad():
+    image_features = model.encode_image(images)
+    image_features /= image_features.norm(dim=-1, keepdim=True)
+    
+    # Compute similarity
+    similarity = (100.0 * text_features @ image_features.T)
+    
+# Get most similar image
+best_idx = similarity.argmax().item()
+print(f"Most similar image: image_{best_idx}.jpg")
+```
+
+### Zero-Shot Classification
+
+Classify images without training examples:
+
+```python
+from PIL import Image
+import open_clip
+import torch
+
+model, _, preprocess = open_clip.create_model_and_transforms(
+    'ViT-B-32', pretrained='openai'
+)
+model.eval()
+tokenizer = open_clip.get_tokenizer('ViT-B-32')
+
+# Define your custom classes
+classes = [
+    "a photo of a cat",
+    "a photo of a dog", 
+    "a photo of a bird",
+    "a photo of a fish",
+    "a photo of a horse"
+]
+
+image = preprocess(Image.open("animal.jpg")).unsqueeze(0)
+text = tokenizer(classes)
+
+with torch.no_grad():
+    image_features = model.encode_image(image)
+    text_features = model.encode_text(text)
+    
+    image_features /= image_features.norm(dim=-1, keepdim=True)
+    text_features /= text_features.norm(dim=-1, keepdim=True)
+    
+    probs = (100.0 * image_features @ text_features.T).softmax(dim=-1)[0]
+
+# Print results
+for class_name, prob in zip(classes, probs):
+    print(f"{class_name}: {prob.item():.2%}")
+```
+
+## Next Steps
+
+Now that you understand the basics, explore more advanced topics:
+
+- **Model Zoo**: Browse all available pretrained models and their performance
+- **Fine-tuning**: Learn how to fine-tune models on your own datasets  
+- **Training**: Train CLIP models from scratch on custom data
+- **Advanced Usage**: Batch processing, custom preprocessing, and optimization techniques
+
+<Note>
+  For computing billions of embeddings efficiently, check out [clip-retrieval](https://github.com/rom1504/clip-retrieval) which has OpenCLIP support.
 </Note>

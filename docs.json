@@ -1,122 +1,153 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "OpenCLIP",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#b21e1e",
+    "light": "#e59f82",
+    "dark": "#e0dbd9"
   },
-  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "https://media.brand.dev/457a7a69-4f88-463e-be65-35570d832fb3.png",
+    "dark": "https://media.brand.dev/457a7a69-4f88-463e-be65-35570d832fb3.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/mlfoundations/open_clip"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/mlfoundations/open_clip"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/clip-overview",
+              "concepts/contrastive-learning",
+              "concepts/zero-shot-classification"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Model Usage",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "usage/loading-models",
+              "usage/inference",
+              "usage/pretrained-models",
+              "usage/image-preprocessing",
+              "usage/tokenization"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Training",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "training/overview",
+              "training/single-node",
+              "training/multi-node",
+              "training/distributed-training",
+              "training/data-preparation",
+              "training/configuration",
+              "training/coca",
+              "training/fine-tuning"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/custom-models",
+              "advanced/model-distillation",
+              "advanced/gradient-accumulation",
+              "advanced/int8-support",
+              "advanced/remote-training",
+              "advanced/push-to-hub"
+            ]
+          },
+          {
+            "group": "Evaluation",
+            "pages": [
+              "evaluation/zero-shot",
+              "evaluation/benchmarks",
+              "evaluation/metrics"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Model Creation",
             "pages": [
-              "api-reference/introduction"
+              "api/create-model",
+              "api/create-model-and-transforms",
+              "api/create-model-from-pretrained",
+              "api/list-models"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Pretrained Models",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/list-pretrained",
+              "api/load-checkpoint",
+              "api/get-pretrained-cfg"
+            ]
+          },
+          {
+            "group": "Tokenization",
+            "pages": [
+              "api/get-tokenizer",
+              "api/tokenize",
+              "api/decode"
+            ]
+          },
+          {
+            "group": "Transforms",
+            "pages": [
+              "api/image-transform",
+              "api/augmentation-cfg",
+              "api/preprocess-cfg"
+            ]
+          },
+          {
+            "group": "Model Classes",
+            "pages": [
+              "api/clip-model",
+              "api/coca-model",
+              "api/custom-text-clip"
+            ]
+          },
+          {
+            "group": "Loss Functions",
+            "pages": [
+              "api/clip-loss",
+              "api/coca-loss",
+              "api/siglip-loss"
+            ]
+          },
+          {
+            "group": "Zero-Shot",
+            "pages": [
+              "api/build-zero-shot-classifier",
+              "api/zero-shot-metadata"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }
