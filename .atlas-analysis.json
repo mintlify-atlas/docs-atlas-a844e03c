@@ -1,0 +1,169 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "OpenCLIP",
+  "projectDescription": "An open source implementation of CLIP for contrastive language-image pre-training",
+  "theme": "aspen",
+  "primaryColor": "#b21e1e",
+  "lightColor": "#e59f82",
+  "darkColor": "#e0dbd9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/clip-overview",
+              "concepts/contrastive-learning",
+              "concepts/zero-shot-classification"
+            ]
+          },
+          {
+            "group": "Model Usage",
+            "pages": [
+              "usage/loading-models",
+              "usage/inference",
+              "usage/pretrained-models",
+              "usage/image-preprocessing",
+              "usage/tokenization"
+            ]
+          },
+          {
+            "group": "Training",
+            "pages": [
+              "training/overview",
+              "training/single-node",
+              "training/multi-node",
+              "training/distributed-training",
+              "training/data-preparation",
+              "training/configuration",
+              "training/coca",
+              "training/fine-tuning"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/custom-models",
+              "advanced/model-distillation",
+              "advanced/gradient-accumulation",
+              "advanced/int8-support",
+              "advanced/remote-training",
+              "advanced/push-to-hub"
+            ]
+          },
+          {
+            "group": "Evaluation",
+            "pages": [
+              "evaluation/zero-shot",
+              "evaluation/benchmarks",
+              "evaluation/metrics"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Model Creation",
+            "pages": [
+              "api/create-model",
+              "api/create-model-and-transforms",
+              "api/create-model-from-pretrained",
+              "api/list-models"
+            ]
+          },
+          {
+            "group": "Pretrained Models",
+            "pages": [
+              "api/list-pretrained",
+              "api/load-checkpoint",
+              "api/get-pretrained-cfg"
+            ]
+          },
+          {
+            "group": "Tokenization",
+            "pages": [
+              "api/get-tokenizer",
+              "api/tokenize",
+              "api/decode"
+            ]
+          },
+          {
+            "group": "Transforms",
+            "pages": [
+              "api/image-transform",
+              "api/augmentation-cfg",
+              "api/preprocess-cfg"
+            ]
+          },
+          {
+            "group": "Model Classes",
+            "pages": [
+              "api/clip-model",
+              "api/coca-model",
+              "api/custom-text-clip"
+            ]
+          },
+          {
+            "group": "Loss Functions",
+            "pages": [
+              "api/clip-loss",
+              "api/coca-loss",
+              "api/siglip-loss"
+            ]
+          },
+          {
+            "group": "Zero-Shot",
+            "pages": [
+              "api/build-zero-shot-classifier",
+              "api/zero-shot-metadata"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Pre-trained CLIP models with state-of-the-art zero-shot performance",
+    "Support for multiple vision and text encoder architectures",
+    "Distributed training on large-scale datasets (LAION-400M, LAION-2B, DataComp-1B)",
+    "CoCa multimodal text generation capabilities",
+    "Extensive pretrained model zoo with 80+ models",
+    "Flexible model loading from local files, Hugging Face Hub, or built-in configs",
+    "Zero-shot classification and image-text retrieval",
+    "Custom model configuration and architecture support"
+  ],
+  "publicApiSurface": [
+    "create_model",
+    "create_model_and_transforms",
+    "create_model_from_pretrained",
+    "list_models",
+    "list_pretrained",
+    "get_tokenizer",
+    "tokenize",
+    "decode",
+    "load_checkpoint",
+    "get_pretrained_cfg",
+    "image_transform",
+    "build_zero_shot_classifier",
+    "CLIP",
+    "CoCa",
+    "CustomTextCLIP",
+    "ClipLoss",
+    "CoCaLoss",
+    "SigLipLoss",
+    "AugmentationCfg",
+    "PreprocessCfg"
+  ]
+}
